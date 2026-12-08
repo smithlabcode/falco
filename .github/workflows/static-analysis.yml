@@ -7,21 +7,25 @@ on:
 
 jobs:
   clang-format:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
-    - name: Install clang-format
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install cpplint
       run: |
-        sudo apt-get update
-        sudo apt-get install -y clang-format
+        python -m pip install --upgrade pip
+        pip install clang-format
     - name: Run clang-format
       run: |
         git ls-files '*.*pp' | \
         grep -v "\(CLI11\|nlohmann\|boost\|fmt\)" | \
         xargs -n 1 -P 4 clang-format -n -Werror
   cpplint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -46,7 +50,7 @@ jobs:
         -DCMAKE_BUILD_TYPE=Build && \
         cmake --build build_cpplint -j4
   cppcheck:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -71,7 +75,7 @@ jobs:
         -DCMAKE_BUILD_TYPE=Build && \
         cmake --build build_cppcheck -j4
   iwyu:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -94,7 +98,7 @@ jobs:
         -DCMAKE_BUILD_TYPE=Build && \
         cmake --build build_iwyu -j4
   clang-tidy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
