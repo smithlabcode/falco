@@ -76,8 +76,8 @@ struct file_grades {
   }
 
   auto
-  emplace(const std::string &name, const std::string &grade) {
-    g.emplace(name, grade);
+  emplace(const std::string &name, const std::string &grade_value) {
+    g.emplace(name, grade_value);
   }
 
   [[nodiscard]] auto
