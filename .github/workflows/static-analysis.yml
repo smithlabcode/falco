@@ -1,0 +1,120 @@
+name: Static analysis
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  clang-format:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Install clang-format
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang-format
+    - name: Run clang-format
+      run: |
+        git ls-files '*.*pp' | \
+        grep -v "\(CLI11\|nlohmann\|boost\|fmt\)" | \
+        xargs -n 1 -P 4 clang-format -n -Werror
+  cpplint:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install zlib1g-dev libdeflate-dev libhts-dev
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install cpplint
+      run: |
+        python -m pip install --upgrade pip
+        pip install cpplint
+    - name: Run cpplint
+      run: |
+        cmake -B build_cpplint \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CPPLINT=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_cpplint -j4
+  cppcheck:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install zlib1g-dev libdeflate-dev libhts-dev
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install cppcheck
+      run: |
+        python -m pip install --upgrade pip
+        pip install cppcheck
+    - name: Run cpplint
+      run: |
+        cmake -B build_cppcheck \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CPPCHECK=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_cppcheck -j4
+  iwyu:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install zlib1g-dev libdeflate-dev libhts-dev
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install iwyu
+      run: echo "iwyu"
+    - name: Run iwyu
+      run: |
+        cmake -B build_iwyu \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_IWYU=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_iwyu -j4
+  clang-tidy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install zlib1g-dev libdeflate-dev libhts-dev
+    - name: Python setup
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+    - name: Install clang-tidy
+      run: |
+        python -m pip install --upgrade pip
+        pip install clang-tidy
+    - name: Run clang-tidy
+      run: |
+        cmake -B build_clang_tidy \
+        -DCMAKE_CXX_COMPILER=g++ \
+        -DSTATIC_ANALYSIS=on \
+        -DRUN_CLANG_TIDY=on \
+        -DCMAKE_BUILD_TYPE=Build && \
+        cmake --build build_clang_tidy -j4
