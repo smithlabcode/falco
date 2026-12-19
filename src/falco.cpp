@@ -534,7 +534,7 @@ main(int argc, char *argv[]) {
                                  : get_file_info(infiles);
 
     // restrict buffer size to avoid using a possibly harmful amount of memory
-    if (!mode.do_stdin()) {
+    if (!mode.do_stdin()) {  // condition added by @bichkd (2026-12-14)
       const auto get_sz = [](const auto &i) { return i.size; };
       const auto max_sz =
         std::ranges::max(std::views::transform(infos, get_sz));
