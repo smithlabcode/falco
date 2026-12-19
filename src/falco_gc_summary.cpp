@@ -11,12 +11,12 @@
 #include <compare>
 #include <cstdint>
 #include <functional>
-#include <iterator>
 #include <numeric>
 #include <ranges>
 #include <tuple>
 #include <utility>
 #include <vector>
+#include <span>
 
 [[nodiscard]] auto
 get_theoretical_distribution(const std::vector<double> &gc,

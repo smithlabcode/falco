@@ -54,7 +54,7 @@ Use these as templates. Copy and modify them to customize your analysis.
 #include "adapter_set.hpp"
 #include "bam_file.hpp"
 #include "contaminant_set.hpp"
-#include "duplication_results.hpp"
+#include "duplication_results.hpp"  // IWYU pragma: keep
 #include "falco_analyzer.hpp"
 #include "falco_config.hpp"
 #include "falco_file_format.hpp"
@@ -89,7 +89,6 @@ Use these as templates. Copy and modify them to customize your analysis.
 #include <format>
 #include <fstream>
 #include <functional>
-#include <iterator>
 #include <map>
 #include <memory>
 #include <print>

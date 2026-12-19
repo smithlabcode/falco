@@ -7,7 +7,6 @@
 #include <array>
 #include <cassert>
 #include <chrono>
-#include <concepts>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -24,38 +23,52 @@
 /// nucleotide symbols, but current assumption is that this is taken care of
 /// when constructing each record type (i.e., FASTQ, SAM, BAM, etc.)
 
-// N (78)10 = (1001110)2 => 11 => 3 (same as G)
-// A (65)10 = (1000001)2 => 00 => 0
-// C (67)10 = (1000011)2 => 01 => 1
-// G (71)10 = (1000111)2 => 11 => 3
-// T (84)10 = (1010100)2 => 10 => 2
+// ADS: (ADS 2026-12-14) the encoding is (A,C,G,T,N) -> (0,1,3,2,4). This is
+// done so that a single bit check can identify GC nucleotides. The code is:
+// `auto is_gc(auto x) { return x & 1; }` Otherwise I think any mapping would
+// work with equal efficiency. And doing: `auto is_gc(auto x) {return x ==
+// C_code || x == G_code;}` likely wouldn't impact overall performance.
 
-// N => 100 => 4
-// A => 000 => 0
-// C => 001 => 1
-// G => 011 => 3
-// T => 010 => 2
+// ADS: The 'decimal' encoding is used in three situations:
+//
+// - Encoding nucleotides using an entire byte each. This is the general
+//   encoding for reads. Here we need to compare individual nucleotides
+//   separately from their neighbors and distinguish Ns right away.
+// - Encoding nucleotides using 4-bits each. This is the encoding for matching
+//   adapters, where we use sequences of at most 12 nucleotide, and we need to
+//   compare the entire 12 nucleotides at once.
+// - Encoding a nucleotide sequence (word) as a base-5 polynomial. We do this
+//   for hashing overrepresented sequences because we distinguish all 5
+//   nucleotide symbols, but compare entire 50-mers at once.
+
+// Nuc  ASCII   Binary      2-bit  3-bit  Decimal
+// N    (78)10  (1001110)2  00     100    3 (same as A)
+// A    (65)10  (1000001)2  00     000    0
+// C    (67)10  (1000011)2  01     001    1
+// G    (71)10  (1000111)2  11     011    3
+// T    (84)10  (1010100)2  10     010    2
 
 static constexpr auto adenine_index = 0;
 static constexpr auto cytosine_index = 1;
-static constexpr auto thymine_index = 2;
 static constexpr auto guanine_index = 3;
-static constexpr std::span bases = "ACTG";  // ADS: index this with vars above
-
+static constexpr auto thymine_index = 2;
+static constexpr std::span bases = "ACTG";  // Index into this with vars above
 static constexpr auto alphabet_size = 4;
-static constexpr auto unknown_base_index = 0;
-static constexpr auto N_encoding = 4;
-
-static constexpr auto nibble_size = 4;
+static constexpr auto unknown_base_index = 0;  // The 'index' is in 2-bit format
+static constexpr auto N_encoding = 4;   // The 'encoding' is in 3-bit format
+static constexpr auto nibble_size = 4;  // Number of bits in a nibble
 
 [[nodiscard]] inline constexpr auto
 encode(const char c) -> char {
+  // ADS: In this encoding, Ns are counted as 'A' so must be subtracted from the
+  // 'A' count at the appropriate step when tabulating final stats.
   static constexpr auto two_bit_mask = 3;
-  return c & two_bit_mask;  // Ns are counted as G so must be subtracted
+  return c & two_bit_mask;
 }
 
 [[nodiscard]] inline constexpr auto
 is_gc(const char c) -> bool {
+  // ADS: this returns true for C=01 and for G=11 in 2-bit encoding
   return c & 1;
 }
 

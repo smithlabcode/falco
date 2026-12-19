@@ -11,12 +11,13 @@
 #include <span>
 #include <string>
 
-// conversion for kmers to include 'N'
-// N (78)10 = (1001110)2 => 100
-// A (65)10 = (1000001)2 => 011
-// C (67)10 = (1000011)2 => 010
-// G (71)10 = (1000111)2 => 000
-// T (84)10 = (1010100)2 => 001
+// See `falco_utils.hpp` for information about the encodings used in falco.
+
+// The 'ACTGN' ordering of nucleotides used here is to match the encodings in
+// `fqrec.hpp`, `bamrec.cpp` and `samrec.cpp`. That encoding is distributed in
+// different source files because the way it is done differs. FASTQ and SAM have
+// similarities related to ASCII encoding. BAM and SAM have different
+// similarities related to revcomp reads.
 
 struct falco_word {
   static constexpr std::span extended_bases = "ACTGN";

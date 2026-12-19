@@ -16,7 +16,6 @@
 #include <array>
 #include <cassert>
 #include <cerrno>
-#include <iterator>
 #include <memory>
 #include <mutex>
 #include <ranges>

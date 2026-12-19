@@ -9,7 +9,6 @@
 #include <memory>
 #include <span>
 #include <string>
-#include <utility>
 
 [[nodiscard]] auto
 bamrec::to_string() const -> std::string {

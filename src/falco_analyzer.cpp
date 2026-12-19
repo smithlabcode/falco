@@ -17,7 +17,6 @@
 #include <cassert>
 #include <cstdint>
 #include <exception>
-#include <iterator>
 #include <mutex>
 #include <ranges>
 #include <thread>
@@ -52,8 +51,9 @@ analyze(const std::uint32_t n_threads,
   {  // scope to join jthreads
     std::vector<std::atomic_int32_t> n_tasks(n_files);
     std::vector<std::jthread> workers;
-    for (const auto th_id : std::views::iota(0u, n_threads))
-      workers.emplace_back([&, n_threads, th_id] {
+    for (const auto th_id : std::views::iota(0U, n_threads))
+      workers.emplace_back([&, n_threads,
+                            th_id] {  // cppcheck-suppress[useStlAlgorithm]
         try {
 #ifdef USE_MMAP_FOR_PLAIN_FASTQ
           /// ADS: the 'fq_buffer' is used to make a thread-local copy of mmap
@@ -91,18 +91,20 @@ analyze(const std::uint32_t n_threads,
                 reset(reads_files[file_id]);
                 if (n_active_files.fetch_sub(1, std::memory_order_relaxed) ==
                     1) {
-                  // ADS: it would not be wrong it two different threads arrived
-                  // here, but using fetch_sub should prevent that anyway.
+                  // ADS: it would not be wrong it two different threads
+                  // arrived here, but using fetch_sub should prevent that
+                  // anyway.
                   tq.request_shutdown();
                   return;
                 }
                 // Must 'continue' here to avoid decrementing n_tasks[file_id]
                 // below, since within this branch we might exit before
                 // decrementing to remove the value that we would have added;
-                // the same is not true of the 'else' case below when make_tasks
-                // is called. So the ++n_tasks[file_id] is inside that function
-                // in each case of typeof(reads_files). Unfortunately changes to
-                // n_tasks need to happen in different places.
+                // the same is not true of the 'else' case below when
+                // make_tasks is called. So the ++n_tasks[file_id] is inside
+                // that function in each case of typeof(reads_files).
+                // Unfortunately changes to n_tasks need to happen in
+                // different places.
                 continue;
               }
               else

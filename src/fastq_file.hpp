@@ -11,7 +11,6 @@
 #include <cstdint>
 #include <string>
 #include <tuple>
-#include <variant>
 #ifndef USE_MMAP_FOR_PLAIN_FASTQ
 #include <compare>
 #include <cstdio>

@@ -21,7 +21,6 @@
 #include <cassert>
 #include <cmath>
 #include <format>
-#include <iterator>
 #include <limits>
 #include <numeric>
 #include <ranges>

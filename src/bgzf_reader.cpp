@@ -16,7 +16,6 @@
 #include <memory>
 #include <string>
 #include <system_error>
-#include <utility>
 
 bgzf_reader::bgzf_reader(const std::string &filename,
                          const std::int64_t buf_size) :

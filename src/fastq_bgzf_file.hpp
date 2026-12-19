@@ -11,7 +11,6 @@
 #include <iterator>
 #include <string>
 #include <tuple>
-#include <variant>
 #include <vector>
 
 struct task_queue;

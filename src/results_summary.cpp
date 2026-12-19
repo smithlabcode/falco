@@ -13,7 +13,6 @@
 #include <array>
 #include <cassert>
 #include <format>
-#include <iterator>
 #include <numeric>
 #include <ranges>
 #include <string>

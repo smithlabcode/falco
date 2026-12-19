@@ -8,7 +8,6 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
-#include <format>
 #include <initializer_list>
 #include <iterator>
 #include <span>

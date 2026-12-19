@@ -23,7 +23,6 @@
 #include <cassert>
 #include <cmath>
 #include <format>
-#include <iterator>
 #include <map>  // for tile_processor::tiles_centered_t
 #include <numeric>
 #include <ranges>

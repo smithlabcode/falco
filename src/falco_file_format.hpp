@@ -10,10 +10,8 @@
 #include <format>
 #include <span>
 #include <string>
-#include <thread>
 #include <tuple>
 #include <utility>
-#include <variant>
 
 namespace falco {
 enum class file_format : std::uint8_t {

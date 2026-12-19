@@ -9,7 +9,6 @@
 #include <iterator>
 #include <string>
 #include <tuple>
-#include <variant>
 #include <vector>
 
 // ADS: all this code assumes all adapters for a given run of falco have the

@@ -11,7 +11,6 @@
 #include <algorithm>
 #include <cassert>  // IWYU pragma: keep
 #include <cerrno>
-#include <format>
 #include <iterator>
 #include <memory>
 #include <ranges>

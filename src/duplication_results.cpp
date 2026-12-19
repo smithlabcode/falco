@@ -22,7 +22,6 @@
 #include <cstdint>
 #include <format>
 #include <functional>
-#include <iterator>
 #include <limits>
 #include <numeric>
 #include <ranges>

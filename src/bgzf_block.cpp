@@ -5,7 +5,7 @@
 #include <libdeflate.h>
 
 #include <cassert>
-#include <cstdlib>
+#include <cstddef>
 #include <utility>
 
 auto
