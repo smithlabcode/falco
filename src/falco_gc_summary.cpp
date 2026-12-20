@@ -13,10 +13,10 @@
 #include <functional>
 #include <numeric>
 #include <ranges>
+#include <span>
 #include <tuple>
 #include <utility>
 #include <vector>
-#include <span>
 
 [[nodiscard]] auto
 get_theoretical_distribution(const std::vector<double> &gc,
