@@ -80,8 +80,8 @@ fastq_gz_file::get_chunks(std::int64_t n_chunks,
   const auto n_bytes_available = buf_sz - cursor;  // ADS: cursor always 0 here?
   n_chunks = std::min((n_bytes_available + min_chunk_size - 1) / min_chunk_size,
                       n_chunks);
-  const auto [chunk_size, remainder] = std::div(n_bytes_available, n_chunks);
-  assert(n_chunks > 0);
+  const auto [chunk_size, remainder] = std::div(
+    n_bytes_available, std::max(static_cast<std::int64_t>(1), n_chunks));
   std::int64_t start_pos = cursor;  // ADS: I think cursor must always be 0 here
   std::int64_t chunk_end{};
   for (const auto chunk_idx : std::views::iota(0, n_chunks)) {

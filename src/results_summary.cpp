@@ -22,7 +22,7 @@
 auto
 results_summary::apply_groups() -> void {
   groups = get_default_base_groups(max_read_len, mode.do_groups());
-  if (mode.do_groups()) {
+  if (mode.do_groups() && max_read_len > 0) {
     apply_base_groups(groups, base_counts);
     apply_base_groups(groups, n_counts);
     // ADS: need one for lengths

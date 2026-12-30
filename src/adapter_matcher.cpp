@@ -65,6 +65,8 @@ adapter_matcher::add_and_consume(adapter_matcher &&rhs) -> void {
 [[nodiscard]] auto
 adapter_matcher::get_grade(const std::uint64_t n_reads) const -> std::string {
   static constexpr auto label = "adapter";
+  if (n_adapters > 0 && adap_counts.empty())  // as in FastQC
+    return "warn";
   // MRS (maximilian.stammnitz@crg.eu):
   // The report shows, per adapter, the cumulative percentage of reads with the
   // adapter starting at or before each position; as in FastQC, the grade is

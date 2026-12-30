@@ -27,8 +27,8 @@ identify_encoding_impl(const auto &qual_counts,
   const auto first_non_zero = [&](const auto &v) {
     return std::distance(std::cbegin(v), std::ranges::find_if(v, gt0));
   };
-  if (qual_counts.empty())
-    return falco::encoding::unknown;
+  if (qual_counts.empty())  // no reads: same default as FastQC
+    return falco::encoding::sanger;
   const auto min_qual_observed =
     std::ranges::min(qual_counts | std::views::transform(first_non_zero));
   if (min_qual_observed == std::ssize(qual_counts.front()))

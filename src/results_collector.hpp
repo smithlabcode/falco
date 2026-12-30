@@ -174,6 +174,7 @@ struct alignas(assumed_page_size) results_collector {
   finalize(file_info &info) {
     adjust_base_counts_for_ns();
     info.set_encoding(identify_encoding(qual_by_pos, info));
+    info.has_quals = info.has_quals && !qual_by_pos.empty();
     if (!is_bam(info.format))
       adjust_fastq_qual_encoding(qual_by_pos, qual_by_read, info.encoding);
     if (do_tiles)

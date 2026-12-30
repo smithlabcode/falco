@@ -277,17 +277,22 @@ duplication_results::get_dups_summary() const -> dup_summary_t {
   };
 }
 
+[[nodiscard]] static auto
+get_frac_dedup(const dup_summary_t &summary) -> double {
+  const auto reduce = [](const auto &v) {
+    return std::reduce(std::cbegin(v), std::cend(v));
+  };
+  const auto total = reduce(summary.hist_mass);
+  // as in FastQC, nothing is duplicated if there are no reads
+  return total == 0 ? 1.0 : as_frac(reduce(summary.hist_dedup), total);
+}
+
 [[nodiscard]] auto
 get_grade_duplication(const dup_summary_t &summary) -> std::string {
   // ADS: duplication grade is based on summary stat of estimated number of
   // unique reads divided by total reads
   static constexpr auto label = "duplication";
-  const auto reduce = [](const auto &v) {
-    return std::reduce(std::cbegin(v), std::cend(v));
-  };
-  const auto frac_dedup =
-    as_frac(reduce(summary.hist_dedup), reduce(summary.hist_mass));
-  return grader_set::get_grade(label, pct(frac_dedup));
+  return grader_set::get_grade(label, pct(get_frac_dedup(summary)));
 }
 
 [[nodiscard]] auto
@@ -306,13 +311,8 @@ duplication_report(const dup_summary_t &summary, const file_grades &grades)
            std::ranges::to<std::vector>();
   };
   const auto binned_mass_pct = to_pct(summary.hist_mass);
-  const auto reduce = [](const auto &v) {
-    return std::reduce(std::cbegin(v), std::cend(v));
-  };
-  const auto frac_dedup =
-    as_frac(reduce(summary.hist_dedup),
-            std::max(static_cast<std::uint64_t>(1), reduce(summary.hist_mass)));
-  auto r = std::format(start_tag, grades.grade(label), pct(frac_dedup));
+  auto r =
+    std::format(start_tag, grades.grade(label), pct(get_frac_dedup(summary)));
   r += header;
   for (const auto [bin_label, mass] :
        std::views::zip(bin_labels, binned_mass_pct) | std::views::drop(1))

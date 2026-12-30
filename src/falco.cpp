@@ -217,7 +217,7 @@ get_file_info(const auto &infiles) {
     const auto tile_id_position = get_tile_info(infile);
     const bool has_tiles = (tile_id_position != 0);
     const bool has_quals =
-      (input_format == falco::file_format::fastq) || bam_has_quals(infile);
+      !falco::is_mapped_reads(input_format) || bam_has_quals(infile);
     const auto [n_reads_est, read_len_est, filesize] = [&] {
       // clang-format off
       using falco::file_format;
