@@ -10,16 +10,39 @@
 
 #include <charconv>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ranges>
-#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 #include <vector>
 
 struct file_info;
+
+/// Get the tile id that follows the given number of colons in a read name. As
+/// in FastQC, the id must be numeric and fill the whole colon-delimited field.
+[[nodiscard]] inline auto
+parse_tile_id(std::string_view name, const std::uint32_t tile_id_position)
+  -> std::optional<std::uint32_t> {
+  for (auto i = 0U; i < tile_id_position; ++i) {
+    const auto colon = name.find(':');
+    if (colon == std::string_view::npos)
+      return std::nullopt;
+    name.remove_prefix(colon + 1);
+  }
+  const auto field = name.substr(0, name.find(':'));
+  const auto field_end = std::to_address(std::cend(field));
+  std::uint32_t tile_id{};
+  const auto [ptr, ec] =
+    std::from_chars(std::to_address(std::cbegin(field)), field_end, tile_id);
+  if (ec != std::errc{} || ptr != field_end)
+    return std::nullopt;
+  return tile_id;
+}
 
 // Notes
 //
@@ -39,17 +62,24 @@ public:
   std::int32_t read_idx{};
   std::uint32_t max_read_len{};
   std::uint32_t tile_id{};
+  bool gave_up{};  // as in FastQC, one unusable name drops the analysis
   qual_vec::iterator qual{};  // because we often don't change tile id
   tile_qual_map_t quals;
 
   auto
   init(const file_info &info) -> void;
 
-  /// finalize does 2 things:
-  /// (1) trims tile data that's too long for the given tile
-  /// (2) adjust the quality scores based on the encoding
+  /// finalize does 3 things:
+  /// (1) drops all tile data if the tile ids were not usable
+  /// (2) trims tile data that's too long for the given tile
+  /// (3) adjust the quality scores based on the encoding
   auto
   finalize(const file_info &info) -> void;
+
+  [[nodiscard]] auto
+  empty() const -> bool {
+    return quals.empty();
+  }
 
   [[nodiscard]] auto
   get_centered() -> tile_processor::tiles_centered_t;
@@ -61,7 +91,8 @@ public:
   operator()(const auto &rec) {
     if (read_idx-- == 0) [[unlikely]] {
       read_idx = read_skip;
-      update_tile_id(get_name(rec), get_name_end(rec));
+      if (gave_up || !update_tile_id({get_name(rec), get_name_end(rec)}))
+        return;
       if (const auto curr_len = static_cast<std::uint32_t>(get_seq_size(rec));
           curr_len > max_read_len)
         resize(curr_len);
@@ -98,29 +129,26 @@ private:
     tile_qual_map_t().swap(quals);
   }
 
-  auto
-  update_tile_id(const auto name_beg, const auto name_end) {
-    static constexpr auto too_many_tiles_msg =
-      R"(too many tiles observed; likely misidentified tile id position)";
-    auto tile_itr = name_beg;
-    auto colon_count = 0u;
-    while (colon_count < tile_id_position && tile_itr != name_end)
-      colon_count += (*tile_itr++ == ':');
-    std::uint32_t curr_tile_id{};
-    const auto [_, ec] = std::from_chars(
-      std::to_address(tile_itr), std::to_address(name_end), curr_tile_id);
-    if (ec != std::errc{})
-      throw std::system_error(std::make_error_code(ec), "parsing tile id");
-    if (curr_tile_id != tile_id) {
-      tile_id = curr_tile_id;
+  [[nodiscard]] auto
+  update_tile_id(const std::string_view name) -> bool {
+    const auto curr_tile_id = parse_tile_id(name, tile_id_position);
+    if (!curr_tile_id) {
+      gave_up = true;
+      return false;
+    }
+    if (quals.empty() || *curr_tile_id != tile_id) {
+      tile_id = *curr_tile_id;
       auto id_itr = quals.find(tile_id);
       if (id_itr == std::cend(quals)) {
         id_itr = quals.emplace(tile_id, qual_vec(max_read_len, {0, 0})).first;
-        if (std::size(quals) > max_allowed_tiles)
-          throw std::runtime_error(too_many_tiles_msg);
+        if (std::size(quals) > max_allowed_tiles) {
+          gave_up = true;
+          return false;
+        }
       }
       qual = std::begin(id_itr->second);
     }
+    return true;
   }
 };
 
