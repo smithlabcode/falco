@@ -178,6 +178,7 @@ struct alignas(assumed_page_size) results_collector {
       adjust_fastq_qual_encoding(qual_by_pos, qual_by_read, info.encoding);
     if (do_tiles)
       tp.finalize(info);
+    info.has_tiles = !tp.empty();
   }
 };
 

@@ -18,10 +18,12 @@
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <memory>
 #include <numeric>
+#include <print>
 #include <ranges>
 #include <stdexcept>
 #include <string>
@@ -151,6 +153,15 @@ tile_processor::trim() -> void {
 
 auto
 tile_processor::finalize(const file_info &info) -> void {
+  if (std::size(quals) > max_allowed_tiles) {
+    gave_up = true;
+    std::println(stderr,
+                 "{}: more than {} tiles observed; likely misidentified tile "
+                 "id position; skipping per-tile quality analysis",
+                 info.name, max_allowed_tiles);
+  }
+  if (gave_up)
+    release();
   trim();
   adjust_fastq_qual_encoding(info);
 }
@@ -205,6 +216,7 @@ tile_processor::add_and_consume(
       quals.emplace(rhs_tile_id, std::move(rhs_qual));
   }
   max_read_len = std::max(max_read_len, rhs.max_read_len);
+  gave_up = gave_up || rhs.gave_up;
   rhs.release();
 }
 
@@ -241,22 +253,10 @@ get_tile_info(const std::string &filename) -> std::uint32_t {
       ? colon_cutoff_1_val
       : (n_colons >= colon_cutoff_2 ? colon_cutoff_2_val : 0);
   // now verify that they are all valid
-  if (colon_cutoff_val > 0)
-    for (const auto &name : names) {
-      auto tile_itr = std::cbegin(name);
-      auto colon_count = 0;
-      while (colon_count < colon_cutoff_val && tile_itr != std::cend(name))
-        colon_count += (*tile_itr++ == ':');
-      std::uint32_t curr_tile_id{};
-      const auto [_, ec] =
-        std::from_chars(std::to_address(tile_itr),
-                        std::to_address(std::cend(name)), curr_tile_id);
-      if (ec != std::errc{})
-        throw std::system_error(
-          std::make_error_code(ec),
-          "error identifying numerical tile id; rerun with --no-tiles");
-    }
-  return colon_cutoff_val;
+  const auto has_tile_id = [&](const auto &name) {
+    return parse_tile_id(name, colon_cutoff_val).has_value();
+  };
+  return std::ranges::all_of(names, has_tile_id) ? colon_cutoff_val : 0;
 }
 
 [[nodiscard]] auto
