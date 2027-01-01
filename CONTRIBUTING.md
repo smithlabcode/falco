@@ -5,10 +5,9 @@ Usually the best way to start is by [creating an issue].
 Patches may be submitted using GitHub pull requests (PRs). All commits must be
 signed off by the developer (--signoff) which indicates that you agree to the
 Developer Certificate of Origin. Patch discussion will happen either directly on
-the GitHub PR or in a corresponding issue. Design pre-work and general
-discussion should occur in a corresponding issue. Anyone can provide feedback in
-the issues and all discussion is welcome. Decisions on whether to merge patches
-will be handled by the maintainer.
+the GitHub PR or in a corresponding issue. Anyone can provide feedback in the
+issues and all discussion is welcome. Decisions on whether to merge patches will
+be handled by the maintainer.
 
 If you want to contribute but are uncertain about how to start, please contact
 the maintainer.
