@@ -355,7 +355,10 @@ basic_stats_html(const file_info &info,
     min_read_len == max_read_len
       ? std::format("{}", max_read_len)
       : std::format("{}-{}", min_read_len, max_read_len);
-  const auto gc_content_frac = pct(as_frac(total_gc, total_nucs));
+  const auto gc_content_frac =
+    pct(as_frac(total_gc, std::max(static_cast<std::uint64_t>(1), total_nucs)));
+  const auto mean_length =
+    as_frac(total_nucs, std::max(static_cast<std::uint64_t>(1), n_reads));
   const auto grade = grades.grade(label);
   const auto title = grades.get_title(label);
   return fmt::format(
@@ -365,7 +368,7 @@ basic_stats_html(const file_info &info,
                 fmt::arg("encoding", encoding_to_string(info.encoding)),
                 fmt::arg("n_reads", n_reads),
                 fmt::arg("lengths_label", lengths_label),
-                fmt::arg("mean_length", as_frac(total_nucs, n_reads)),
+                fmt::arg("mean_length", mean_length),
                 fmt::arg("median_length", median_read_len),
                 fmt::arg("gc_sequence_label", gc_content_frac)));
 }

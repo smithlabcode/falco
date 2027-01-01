@@ -230,6 +230,8 @@ get_tile_info(const std::string &filename) -> std::uint32_t {
   const auto names = (hts_fmt->format == bam || hts_fmt->format == sam)
                        ? get_names_bam(filename)
                        : get_names_fastq(filename);
+  if (names.empty())
+    return 0;
 
   const auto n_colons =
     std::ranges::min(names | std::views::transform([](const auto &x) {

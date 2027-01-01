@@ -80,8 +80,8 @@ sam_stdin::get_chunks(std::int64_t n_chunks,
   const std::int64_t n_bytes_available = std::distance(beg_itr, end_itr);
   n_chunks = std::min((n_bytes_available + min_chunk_size - 1) / min_chunk_size,
                       n_chunks);
-  const auto [chunk_size, remainder] = std::div(n_bytes_available, n_chunks);
-  assert(n_chunks > 0);
+  const auto [chunk_size, remainder] = std::div(
+    n_bytes_available, std::max(static_cast<std::int64_t>(1), n_chunks));
   auto start_itr = beg_itr;
   auto chunk_end = start_itr;
   for (const auto chunk_idx : std::views::iota(0, n_chunks)) {

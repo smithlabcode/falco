@@ -6,7 +6,6 @@
 
 #include <array>
 #include <cstdlib>
-#include <filesystem>
 #include <iterator>
 #include <memory>
 #include <stdexcept>
@@ -28,7 +27,11 @@ get_file_format(const std::string &filename)
     return {falco::file_format::bam, descr};
   if (fmt->format == sam)
     return {falco::file_format::sam, descr};
-  if (fmt->format == fastq_format) {
+  if (fmt->format == empty_format && fmt->compression == no_compression &&
+      filename.ends_with(".gz"))
+    throw std::runtime_error("not a valid gzip file (0 bytes): " + filename);
+  // as in FastQC, an empty file is a FASTQ file without reads
+  if (fmt->format == fastq_format || fmt->format == empty_format) {
     // check for compression
     if (fmt->compression == bgzf)
       return {falco::file_format::fastq_bgzf, descr};
@@ -36,8 +39,6 @@ get_file_format(const std::string &filename)
       return {falco::file_format::fastq_gz, descr};
     return {falco::file_format::fastq, descr};
   }
-  if (std::filesystem::file_size(filename) == 0)
-    return {falco::file_format::fastq, descr};
   return {falco::file_format::unknown, descr};
 }
 
