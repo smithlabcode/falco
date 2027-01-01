@@ -4,8 +4,8 @@ Usually the best way to start is by [creating an issue].
 
 Patches may be submitted using GitHub pull requests (PRs). All commits must be
 signed off by the developer (--signoff) which indicates that you agree to the
-Developer Certificate of Origin. Patch discussion will happen either directly on
-the GitHub PR or in a corresponding issue. Anyone can provide feedback in the
+[Developer Certificate of Origin]. Patch discussion will happen either directly
+on the GitHub PR or in a corresponding issue. Anyone can provide feedback in the
 issues and all discussion is welcome. Decisions on whether to merge patches will
 be handled by the maintainer.
 
@@ -46,6 +46,7 @@ The coding style for Falco can be found in the code itself and in the
 code in your preferred style and run `clang-format` to format code afterward.
 
 [creating an issue]:https://github.com/smithlabcode/falco/issues
+[Developer Certificate of Origin]:https://developercertificate.org
 [license]:LICENSE
 [agents file]:AGENTS.md
 [signed-off-by language]:https://developercertificate.org
